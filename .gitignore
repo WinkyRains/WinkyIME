@@ -1,0 +1,16 @@
+# workbuddy local data
+.workbuddy/
+
+# binaries & large assets
+*.exe
+*.otf
+*.ttf
+vendor/
+
+# personal user dictionary
+*.userdb.txt
+*.userdb
+
+# temp / deploy artifacts
+*.log
+*.tmp

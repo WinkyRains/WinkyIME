@@ -1,0 +1,20 @@
+# MyBuild: Simplified Chinese + English only.
+# Full switch list replacement avoids fragile "@2" index patches on upgrades.
+patch:
+  switches:
+    - name: ascii_mode
+      reset: 0
+      states: [中文, 西文]
+      abbrev: [中, Ａ]
+    - name: full_shape
+      states: [半角, 全角]
+    - name: zh_hans
+      reset: 1
+      states: [简化字]
+      abbrev: [简]
+    - name: ascii_punct
+      states: ["。，", "．，"]
+  "engine/filters":
+    - simplifier@zh_hans
+    - uniquifier
+  "menu/page_size": 10

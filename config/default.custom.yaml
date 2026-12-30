@@ -1,0 +1,5 @@
+# MyBuild: only Simplified Pinyin + English (no built-in extra schemas)
+patch:
+  schema_list:
+    - schema: luna_pinyin
+  menu/page_size: 10

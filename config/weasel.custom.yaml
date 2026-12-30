@@ -1,0 +1,60 @@
+# MyBuild candidate window - DIY zone
+# All keys are official Weasel style / layout / preset_color_schemes keys.
+# To make your own theme: edit "preset_color_schemes/mac_vibrancy" below,
+# then change "style/color_scheme" to your new scheme name and redeploy.
+# Colors are ARGB (0xAARRGGBB).
+patch:
+  "preset_color_schemes/mac_vibrancy":
+    name: "磨砂／macOS Vibrancy"
+    author: "custom"
+    color_format: argb
+    # Pinyin preedit (darkest)
+    text_color: 0xFF44616B
+    # Frosted translucent background (85% opaque; raise D9 -> F2 for less bleed)
+    back_color: 0xD9F5F5F7
+    candidate_back_color: 0x00F5F5F7
+    border_color: 0x80D1D1D6
+    shadow_color: 0x40000000
+    hilited_text_color: 0xFF44616B
+    hilited_back_color: 0x00000000
+    hilited_shadow_color: 0x00000000
+    # Other candidates (medium)
+    candidate_text_color: 0xFF5C7B85
+    candidate_shadow_color: 0x00000000
+    # Candidate numbers (lightest)
+    label_color: 0xFF82A0A8
+    # Selected candidate (macOS blue + white, unchanged)
+    hilited_candidate_text_color: 0xFFFFFFFF
+    hilited_candidate_back_color: 0xE6007AFF
+    hilited_candidate_shadow_color: 0x00000000
+    hilited_candidate_border_color: 0x00000000
+    hilited_label_color: 0xFFE5E5EA
+
+  "style/color_scheme": mac_vibrancy
+  "style/color_scheme_dark": mac_vibrancy
+  "style/horizontal": true
+  "style/inline_preedit": false
+  "style/preedit_type": composition
+  "style/label_format": "%s"
+  "style/font_face": "Mochi Mono Ligature:Bold, Microsoft YaHei UI"
+  "style/font_point": 14
+  "style/label_font_face": "Mochi Mono Ligature:Bold, Microsoft YaHei UI"
+  "style/label_font_point": 13
+  "style/comment_font_face": "Mochi Mono Ligature:Bold, Microsoft YaHei UI"
+  "style/comment_font_point": 13
+  "style/antialias_mode": cleartype
+  "style/layout/align_type": center
+  "style/layout/border_width": 1
+  "style/layout/margin_x": 16
+  "style/layout/margin_y": 12
+  "style/layout/spacing": 12
+  "style/layout/candidate_spacing": 14
+  "style/layout/hilite_spacing": 8
+  "style/layout/hilite_padding_x": 8
+  "style/layout/hilite_padding_y": 4
+  "style/layout/min_width": 180
+  "style/layout/corner_radius": 12
+  "style/layout/round_corner": 8
+  "style/layout/shadow_radius": 12
+  "style/layout/shadow_offset_x": 0
+  "style/layout/shadow_offset_y": 4
