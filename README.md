@@ -1,34 +1,61 @@
 <div align="center">
 
+<img src="assets/winkyime-logo.png" width="96" alt="WinkyIME">
+
 # WinkyIME
 
-**基于小狼毫（Weasel / Rime）的轻量定制输入法。**
-**启动即简体中文，毛玻璃候选窗，只保留用得上的东西。**
+**基于小狼毫（Weasel / Rime）的现代化轻量定制输入法。**
+**启动即简体中文，毛玻璃候选窗，重绘状态图标，只保留用得上的东西。**
 
 </div>
 
 ---
 
-## 当前阶段
+## 版本
 
-**v0.1 · 第一遍二改**
+**v1.0.1 · 告别远古 Prime 气息**
 
-这一版只做了两件事，没有多余功能：
+把小狼毫默认那套厚重、陈旧的视觉换成克制的现代语言：
 
-1. **启动默认简体中文** — 仅保留 `luna_pinyin` 方案，简体输出，每页 10 个候选，去掉切换与冗余方案带来的负担。
-2. **毛玻璃候选窗** — 半透明磨砂背景、圆角与柔和阴影、等宽字体、横排候选，重新调整配色与间距，更现代、更轻量。
+1. **启动默认简体中文** — 仅保留 `luna_pinyin`，简体输出，每页 10 个候选，去掉冗余方案与切换负担。
+2. **毛玻璃候选窗** — 半透明磨砂背景、圆角与柔和阴影、等宽字体、横排候选，重新调整配色与间距。
+3. **品牌化的状态图标** — 以 W 字标为母题，用 SVG 重绘中／西文、全／半角等状态图标，再编译为多尺寸 ICO 接入语言栏；同时精简状态通知，不再弹出「简体中文」这类提示。
 
 ![候选窗预览](assets/candidate-window.svg)
+
+## 图标体系
+
+所有图标由 [scripts/build-icons.py](scripts/build-icons.py) 单一数据源生成，SVG 源文件与 Windows ICO 始终同源：
+
+| 状态 | SVG | 部署用 ICO |
+| --- | --- | --- |
+| 中文 | `assets/icons/zh.svg` | `icons/zh.ico` |
+| 西文 | `assets/icons/en.svg` | `icons/en.ico` |
+| 全角 | `assets/icons/full.svg` | `icons/full.ico` |
+| 半角 | `assets/icons/half.svg` | `icons/half.ico` |
+| 大写锁定（视觉资产） | `assets/icons/caps.svg` | `icons/caps.ico` |
+| W 字标 | `assets/icons/tray.svg` | `icons/tray.ico` |
+
+> 大写锁定提示属于 Windows / TSF 系统级状态，小狼毫 0.18 未开放该图标的配置键；`caps.svg` 已按同一视觉语言备好，供后续内核级改造使用。
+
+改动图标只需编辑 `scripts/build-icons.py` 中的几何定义，再执行：
+
+```bash
+python scripts/build-icons.py
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\deploy.ps1
+```
 
 ## 改了什么
 
 | 文件 | 作用 |
 | --- | --- |
-| `default.custom.yaml` | 只保留 `luna_pinyin`，每页 10 候选 |
-| `luna_pinyin.custom.yaml` | 默认简体中文，中／西文切换，简化字过滤 |
-| `weasel.custom.yaml` | `mac_vibrancy` 毛玻璃主题、字体与候选窗布局 |
-
-等宽字体使用 Mochi Mono / Mochi Mono Ligature（SIL OFL 1.1），随安装包附带，不纳入 Git 仓库。
+| `config/default.custom.yaml` | 只保留 `luna_pinyin`，每页 10 候选 |
+| `config/luna_pinyin.custom.yaml` | 默认简体中文、中／西文切换、简化字过滤、状态图标映射 |
+| `config/weasel.custom.yaml` | `mac_vibrancy` 毛玻璃主题、字体、候选窗布局、精简通知 |
+| `assets/` | W 字标与图标 SVG 源文件 |
+| `icons/` | 编译后的 16 / 24 / 32 / 48 / 64 px 多尺寸 ICO |
+| `scripts/build-icons.py` | SVG + ICO 同源生成器（纯标准库） |
+| `scripts/deploy.ps1` | 同步配置与图标 → 重新部署 → 重启服务 |
 
 主题采用 ARGB 配色，核心参数如下：
 
@@ -41,16 +68,16 @@
 | 字体 | Mochi Mono Ligature Bold, Microsoft YaHei UI |
 | 圆角 / 阴影 | `12 / 12` |
 
+等宽字体使用 Mochi Mono / Mochi Mono Ligature（SIL OFL 1.1），随安装包附带，不纳入 Git 仓库。
+
 ## 使用
 
 当前阶段交付的是**配置层定制**，依赖官方小狼毫 0.18.0（内置 librime 1.18.0）：
 
 1. 安装 [小狼毫 0.18.0](https://github.com/rime/weasel/releases/tag/0.18.0)。
-2. 将 `config/` 下的三个 `.yaml` 复制到 Rime 用户目录（默认 `%APPDATA%\Rime`；若已通过 `RimeUserDir` 指定目录，则复制到该目录）。
+2. 将 `config/` 下的三个 `.yaml` 与 `icons/` 目录复制到 Rime 用户目录（或修改 `RimeUserDir` 指向该目录）。
 3. 如需等宽字体效果，安装安装包附带的 Mochi Mono 字体。
-4. 右键输入法状态栏 → **重新部署**，或运行 `WeaselDeployer.exe /deploy`。
-
-以后想改手感，直接编辑 `weasel.custom.yaml` 里的 `preset_color_schemes/mac_vibrancy` 与 `style/*`，重新部署即可生效。
+4. 重新部署，或在本机路径匹配时直接运行 `scripts/deploy.ps1` 一键生效。
 
 ## 与上游的关系
 

@@ -1,6 +1,11 @@
-# MyBuild: Simplified Chinese + English only.
+# WinkyIME v1.0.1: Simplified Chinese + English only.
 # Full switch list replacement avoids fragile "@2" index patches on upgrades.
+# Status icons: relative to the Rime user directory (D:\weasel).
 patch:
+  "schema/icon": icons/zh.ico
+  "schema/ascii_icon": icons/en.ico
+  "schema/full_icon": icons/full.ico
+  "schema/half_icon": icons/half.ico
   switches:
     - name: ascii_mode
       reset: 0
