@@ -1,11 +1,12 @@
-# WinkyIME v1.0.1: Simplified Chinese + English only.
+# WinkyIME: Simplified Chinese + English only.
 # Full switch list replacement avoids fragile "@2" index patches on upgrades.
-# Status icons: relative to the Rime user directory (D:\weasel).
+# Status / tray icons: relative to the Rime user directory (D:\weasel).
+# Distinct "winky-" filenames avoid Windows icon cache reuse after a redesign.
 patch:
-  "schema/icon": icons/zh.ico
-  "schema/ascii_icon": icons/en.ico
-  "schema/full_icon": icons/full.ico
-  "schema/half_icon": icons/half.ico
+  "schema/icon": icons/winky-zh.ico
+  "schema/ascii_icon": icons/winky-en.ico
+  "schema/full_icon": icons/winky-full.ico
+  "schema/half_icon": icons/winky-half.ico
   switches:
     - name: ascii_mode
       reset: 0

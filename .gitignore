@@ -14,3 +14,16 @@ vendor/
 # temp / deploy artifacts
 *.log
 *.tmp
+
+# client prototype
+client/node_modules/
+client/dist/
+
+# shell build outputs / fetched WebView2 SDK
+shell/build/
+shell/lib/
+shell/.nuget/
+
+# install payload assembled by scripts/build-payload.ps1
+dist/
+scripts/__pycache__/

@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" shape-rendering="geometricPrecision">
-  <rect x="1" y="1" width="14" height="14" rx="3.6" fill="#111111"/>
-  <line x1="5.6" y1="3.2" x2="4.5" y2="5.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="10.4" y1="3.2" x2="11.5" y2="5.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="4.4" y1="7.3" x2="11.6" y2="7.3" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="3.6" y1="10.3" x2="12.4" y2="10.3" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="8" y1="5.8" x2="8" y2="13.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+  <rect x="0" y="0" width="16" height="16" rx="2.8" fill="#f4f4f7"/>
+  <line x1="2.232" y1="3.626" x2="5.312" y2="11.978" stroke="#111111" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="5.312" y1="11.978" x2="8" y2="3.626" stroke="#111111" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="8" y1="3.626" x2="10.688" y2="11.978" stroke="#111111" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="10.688" y1="11.978" x2="13.782" y2="3.626" stroke="#111111" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="5.2" y="13.7" width="5.6" height="1.4" rx="0.7" fill="#8e8e96"/>
 </svg>

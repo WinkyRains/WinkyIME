@@ -1,11 +1,21 @@
 #!/usr/bin/env python3
-"""WinkyIME status icons: single source of truth -> SVG sources + Windows .ico files.
+"""WinkyIME status & app icons: single source of truth -> SVG + Windows .ico.
 
 Pure standard library. Run: python scripts/build-icons.py
-Outputs:
-  assets/icons/*.svg   vector sources (16x16 viewBox)
-  icons/*.ico          multi-size PNG-in-ICO for Rime schema/icon
-  assets/winkyime-logo.svg  vector wordmark derived from WinkyIMELogo.png
+
+The W mark is traced from assets/winkyime-logo.png (1536x1536):
+  centerline (3.88,5.57) -> (6.08,10.21) -> (8.00,5.57) -> (9.92,10.21) -> (12.13,5.57)
+  stroke width 1.90, round caps & joins.
+Scaled 1.40x horizontally / 1.80x vertically with a fixed 1.45 stroke on a
+full-bleed 16x16 tile: the W fills the square instead of floating as a thin
+strip, while keeping a >=1px gap between strokes at 16px (scaling the stroke
+along with the geometry made the four strokes collide into a blob).
+
+State distinction relies on colour and silhouette, not tiny badges:
+  Chinese  -> light tile + black W
+  English  -> macOS-blue tile + white W
+  Caps Lock-> dark tile + white up arrow (no W at all)
+  Full/half-> W with a blue / grey bar under it
 """
 import math
 import os
@@ -18,21 +28,29 @@ ICO_DIR = os.path.join(ROOT, "icons")
 SIZES = [16, 24, 32, 48, 64]
 SS = 4  # supersampling factor
 
-BG = (17, 17, 17, 255)     # #111111, matches the W wordmark
-FG = (255, 255, 255, 255)  # pure white
+BG = (244, 244, 247, 255)       # #F4F4F7, Chinese mode
+INK = (17, 17, 17, 255)         # #111111, from the W logo
+ACCENT = (0, 122, 255, 255)     # #007AFF, English mode & candidate highlight
+MUTED = (142, 142, 150, 255)    # half-width ring
+WHITE = (255, 255, 255, 255)
+DARK = (28, 28, 32, 255)        # #1C1C20, caps / reload
 CLEAR = (0, 0, 0, 0)
 
 
-def rect(x, y, w, h, r, color=FG):
+def rect(x, y, w, h, r, color=BG):
     return ("rect", x, y, w, h, r, color)
 
 
-def line(x1, y1, x2, y2, width, color=FG):
+def line(x1, y1, x2, y2, width, color=INK):
     return ("line", x1, y1, x2, y2, width, color)
 
 
-def circle(cx, cy, r, color=FG):
+def circle(cx, cy, r, color=INK):
     return ("circle", cx, cy, r, color)
+
+
+def ring(cx, cy, r, width, color=INK):
+    return ("ring", cx, cy, r, width, color)
 
 
 def dist_to_segment(px, py, x1, y1, x2, y2):
@@ -58,12 +76,15 @@ def sdf(shape, px, py):
     if kind == "circle":
         _, cx, cy, r, _ = shape
         return math.hypot(px - cx, py - cy) - r
+    if kind == "ring":
+        _, cx, cy, r, width, _ = shape
+        return abs(math.hypot(px - cx, py - cy) - r) - width / 2
     raise ValueError(kind)
 
 
-def render(shapes, size):
+def render(shapes, size, ss=SS):
     """Render 16x16 logical shapes at `size` px with supersampling."""
-    hi = size * SS
+    hi = size * ss
     scale = hi / 16.0
     rgba = bytearray(hi * hi * 4)
     for iy in range(hi):
@@ -88,15 +109,14 @@ def render(shapes, size):
             idx = (iy * hi + ix) * 4
             rgba[idx:idx + 4] = bytes((r, g, b, a))
 
-    # Box-filter downsample
     out = bytearray(size * size * 4)
-    n = SS * SS
+    n = ss * ss
     for y in range(size):
         for x in range(size):
             acc = [0, 0, 0, 0]
-            for sy in range(SS):
-                for sx in range(SS):
-                    idx = ((y * SS + sy) * hi + (x * SS + sx)) * 4
+            for sy in range(ss):
+                for sx in range(ss):
+                    idx = ((y * ss + sy) * hi + (x * ss + sx)) * 4
                     for c in range(4):
                         acc[c] += rgba[idx + c]
             oidx = (y * size + x) * 4
@@ -134,21 +154,31 @@ def encode_ico(images):
     return header + b"".join(entries) + b"".join(blobs)
 
 
+def hex_color(color):
+    return "#%02x%02x%02x" % color[:3]
+
+
 def shape_to_svg(shape):
     kind = shape[0]
-    color = "#%02x%02x%02x" % shape[-1][:3]
+    color = hex_color(shape[-1])
     alpha = shape[-1][3] / 255.0
     opacity = "" if alpha >= 0.999 else ' opacity="%.3f"' % alpha
     if kind == "rect":
         _, x, y, w, h, r, _ = shape
-        return f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="{r:g}" fill="{color}"{opacity}/>'
+        return (f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" '
+                f'rx="{r:g}" fill="{color}"{opacity}/>')
     if kind == "line":
         _, x1, y1, x2, y2, width, _ = shape
         return (f'<line x1="{x1:g}" y1="{y1:g}" x2="{x2:g}" y2="{y2:g}" '
-                f'stroke="{color}" stroke-width="{width:g}" stroke-linecap="round"{opacity}/>')
+                f'stroke="{color}" stroke-width="{width:g}" '
+                f'stroke-linecap="round" stroke-linejoin="round"{opacity}/>')
     if kind == "circle":
         _, cx, cy, r, _ = shape
         return f'<circle cx="{cx:g}" cy="{cy:g}" r="{r:g}" fill="{color}"{opacity}/>'
+    if kind == "ring":
+        _, cx, cy, r, width, _ = shape
+        return (f'<circle cx="{cx:g}" cy="{cy:g}" r="{r:g}" fill="none" '
+                f'stroke="{color}" stroke-width="{width:g}"{opacity}/>')
     raise ValueError(kind)
 
 
@@ -159,67 +189,54 @@ def svg_doc(shapes):
             + body + "\n</svg>\n")
 
 
-def base():
-    return [rect(1, 1, 14, 14, 3.6, BG)]
+def tile(bg=BG):
+    """Full-bleed rounded square; no hairline border (it only muddied 16px)."""
+    return [rect(0.0, 0.0, 16.0, 16.0, 2.8, bg)]
 
 
-def w_mark(scale=1.0, ox=0.0, oy=0.0, color=FG):
-    """Rounded, heavy W inspired by WinkyIMELogo.png (16x16 space)."""
-    def p(x, y):
-        return (ox + x * scale, oy + y * scale)
-    pts = [(2.1, 3.4), (5.4, 12.4), (8.0, 6.3), (10.6, 12.4), (13.9, 3.4)]
-    return [line(*p(*pts[i]), *p(*pts[i + 1]), 2.75 * scale, color)
-            for i in range(4)]
+def w_mark(scale=1.40, color=INK, stroke=1.45, yscale=1.80):
+    """Exact W geometry traced from assets/winkyime-logo.png, centered in 16x16.
+
+    Geometry and stroke are scaled separately: scaling the stroke together
+    with the mark closed the gaps between the four strokes to <0.4px at 16px.
+    X and Y scale differ deliberately: the source logo is a wide 2:1 wordmark,
+    so stretching it vertically lets the mark fill the square tile instead of
+    floating as a thin strip with huge empty margins.
+    """
+    pts = [(3.88, 5.57), (6.08, 10.21), (8.00, 5.57),
+           (9.92, 10.21), (12.13, 5.57)]
+    p = [(8 + (x - 8) * scale, 8 + (y - 8) * yscale) for x, y in pts]
+    return [line(*p[i], *p[i + 1], stroke, color) for i in range(4)]
 
 
 ICONS = {
-    # Chinese mode: 「中」 geometric glyph
-    "zh": base() + [
-        rect(3.7, 4.4, 8.6, 6.6, 1.3, FG),
-        rect(5.6, 6.3, 4.8, 2.8, 0.6, BG),
-        line(8, 2.8, 8, 13.3, 1.9, FG),
+    # Chinese mode: light tile + bold black W
+    "zh": tile(BG) + w_mark(color=INK),
+    # English mode: blue tile + white W (colour distinguishes at a glance)
+    "en": tile(ACCENT) + w_mark(color=WHITE),
+    # Full / half width: narrow bar under the W (no overlap with the glyph)
+    "full": tile(BG) + w_mark(color=INK)
+            + [rect(5.2, 13.7, 5.6, 1.4, 0.7, ACCENT)],
+    "half": tile(BG) + w_mark(color=INK)
+            + [rect(5.2, 13.7, 5.6, 1.4, 0.7, MUTED)],
+    # Caps Lock status: dark tile + plain up arrow, no W silhouette at all
+    "caps": tile(DARK) + [
+        line(8.0, 12.4, 8.0, 4.2, 2.0, WHITE),
+        line(4.7, 7.5, 8.0, 4.2, 2.0, WHITE),
+        line(8.0, 4.2, 11.3, 7.5, 2.0, WHITE),
+        line(4.5, 13.1, 11.5, 13.1, 2.0, WHITE),
     ],
-    # ASCII / Latin mode: geometric 「A」
-    "en": base() + [
-        line(3.9, 13.0, 8.0, 3.2, 1.85, FG),
-        line(8.0, 3.2, 12.1, 13.0, 1.85, FG),
-        line(5.5, 9.5, 10.5, 9.5, 1.7, FG),
-    ],
-    # Full width: 「全」
-    "full": base() + [
-        line(8.0, 2.9, 3.8, 6.4, 1.55, FG),
-        line(8.0, 2.9, 12.2, 6.4, 1.55, FG),
-        line(5.4, 7.3, 10.6, 7.3, 1.45, FG),
-        line(4.5, 10.0, 11.5, 10.0, 1.45, FG),
-        line(8.0, 7.3, 8.0, 13.2, 1.45, FG),
-        line(3.8, 13.2, 12.2, 13.2, 1.45, FG),
-    ],
-    # Half width: 「半」
-    "half": base() + [
-        line(5.6, 3.2, 4.5, 5.5, 1.5, FG),
-        line(10.4, 3.2, 11.5, 5.5, 1.5, FG),
-        line(4.4, 7.3, 11.6, 7.3, 1.5, FG),
-        line(3.6, 10.3, 12.4, 10.3, 1.5, FG),
-        line(8.0, 5.8, 8.0, 13.5, 1.5, FG),
-    ],
-    # Caps Lock status (visual asset; Windows/TSF owns the system-level indicator)
-    "caps": base() + [
-        line(8.0, 13.2, 8.0, 4.2, 2.0, FG),
-        line(4.4, 7.8, 8.0, 4.2, 2.0, FG),
-        line(8.0, 4.2, 11.6, 7.8, 2.0, FG),
-        line(4.6, 13.2, 11.4, 13.2, 2.0, FG),
-    ],
-    # W wordmark on transparent background (tray / app icon)
-    "tray": w_mark(0.92, 0.64, 0.64, BG),
     # Deploy / reload indicator
-    "reload": base() + [
-        line(4.3, 5.2, 11.7, 5.2, 1.6, FG),
-        line(11.7, 5.2, 11.7, 10.8, 1.6, FG),
-        line(11.7, 10.8, 4.3, 10.8, 1.6, FG),
-        line(4.3, 10.8, 4.3, 8.6, 1.6, FG),
-        line(6.8, 7.0, 4.3, 8.6, 1.6, FG),
-        line(4.3, 8.6, 6.8, 10.2, 1.6, FG),
+    "reload": tile(DARK) + [
+        line(4.6, 5.2, 11.4, 5.2, 1.7, WHITE),
+        line(11.4, 5.2, 11.4, 10.8, 1.7, WHITE),
+        line(11.4, 10.8, 4.6, 10.8, 1.7, WHITE),
+        line(4.6, 10.8, 4.6, 8.6, 1.7, WHITE),
+        line(6.6, 6.8, 4.6, 8.6, 1.7, WHITE),
+        line(4.6, 8.6, 6.6, 10.4, 1.7, WHITE),
     ],
+    # App / taskbar icon: same full-bleed tile as Chinese mode
+    "tray": tile(BG) + w_mark(color=INK),
 }
 
 
@@ -228,17 +245,24 @@ def main():
     os.makedirs(ICO_DIR, exist_ok=True)
 
     for name, shapes in ICONS.items():
-        with open(os.path.join(SVG_DIR, name + ".svg"), "w", encoding="utf-8", newline="\n") as f:
+        with open(os.path.join(SVG_DIR, name + ".svg"), "w",
+                  encoding="utf-8", newline="\n") as f:
             f.write(svg_doc(shapes))
-        images = [(s, encode_png(s, s, render(shapes, s))) for s in SIZES]
-        with open(os.path.join(ICO_DIR, name + ".ico"), "wb") as f:
+        sizes = [16, 24, 32, 48, 64, 128, 256] if name == "tray" else SIZES
+        ss = 2 if name == "tray" and sizes[-1] > 64 else SS
+        images = [(s, encode_png(s, s, render(shapes, s, ss))) for s in sizes]
+        ico_name = "winky-" + name + ".ico"
+        with open(os.path.join(ICO_DIR, ico_name), "wb") as f:
             f.write(encode_ico(images))
-        print(f"built {name}: SVG + ICO ({', '.join(str(s) for s in SIZES)}px)")
+        print(f"built {name}: {ico_name} ({', '.join(str(s) for s in sizes)}px)")
 
-    # Full-size vector wordmark (derived from the same rounded W geometry)
+    # Full-size vector wordmark (512x512, same geometry as the icons)
     scale = 32.0
-    logo_body = "\n  ".join(shape_to_svg(s) for s in w_mark(scale, 0, 0, BG))
-    with open(os.path.join(ROOT, "assets", "winkyime-logo.svg"), "w", encoding="utf-8", newline="\n") as f:
+    logo_body = "\n  ".join(shape_to_svg(s)
+                            for s in w_mark(scale=scale, yscale=scale,
+                                            stroke=1.90 * scale))
+    with open(os.path.join(ROOT, "assets", "winkyime-logo.svg"), "w",
+              encoding="utf-8", newline="\n") as f:
         f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" '
                 'width="512" height="512" shape-rendering="geometricPrecision">\n  '
                 + logo_body + "\n</svg>\n")
