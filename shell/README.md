@@ -32,6 +32,7 @@ powershell -ExecutionPolicy Bypass -File shell\build.ps1
 2. 在 `client/` 里执行 `npm run build`（`-SkipWeb` 可跳过、复用现有 `client/dist`）。
 3. 用 `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe` 编译 `src\Shell.cs`、`src\Host.cs` 与 `src\Tray.cs`，嵌入 `src\app.manifest`（PerMonitorV2 DPI）与 `icons\winky-tray.ico`。
 4. 产物落到 `shell\build\`：`WinkyIME.exe` + 3 个运行时 DLL + `web\`。
+5. 单文件安装器由 `scripts\build-setup.py` 生成：它编译 `src\SetupStub.cs` 为自解压 stub，再把 `dist\payload\` 的 zip 拼到 stub 尾部，输出 `dist\WinkyIME-v<版本>-Setup.exe`。
 
 依赖：WebView2 Runtime（Win11 自带，Win10 需安装）；不需要 .NET SDK 或 Visual Studio。
 

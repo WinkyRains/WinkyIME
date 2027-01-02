@@ -66,7 +66,10 @@ powershell -ExecutionPolicy Bypass -File scripts\build-payload.ps1  # 组装安�
 powershell -ExecutionPolicy Bypass -File shell\build.ps1            # 构建 client/dist 并编译外壳
 shell\build\WinkyIME.exe --setup                                    # 安装引导（720 × 480）
 shell\build\WinkyIME.exe --settings                                 # 设置中心（960 × 620）
+python scripts\build-setup.py                                       # 打单文件安装器 dist\WinkyIME-v1.0.1-Setup.exe
 ```
+
+- 安装器是自解压 exe：脚本把 `dist\payload\` 压成 zip，与 `shell\src\SetupStub.cs` 编译出的 stub 拼成一个文件；运行时解压到 `%TEMP%\WinkyIME\bundle` 并拉起 `program\WinkyIME.exe --setup --payload <bundle>`
 
 - 安装/重装/修复从安装源读取文件：`scripts\build-payload.ps1` 把当前已安装目录、`config\`、`icons\` 与 Mochi Mono 字体组装到 `dist\payload\`，`--payload <目录>` 可改指定位置
 - `--dev` 配合 `cd client && npm run dev` 实时改界面；`--page theme|shortcuts|about`、`--step <步骤>` 直达某个状态；`--web <目录>` 指定前端目录
@@ -94,6 +97,7 @@ shell\build\WinkyIME.exe --settings                                 # 设置中�
 | `scripts/patch-tray.py` | 给已安装内核打 5 处固定字节补丁，关掉 Weasel 自带的引擎托盘图标与 TSF 语言栏托盘按钮；托盘改由 `WinkyIME.exe --tray` 接管，菜单只有 设置中心 / 重新部署 / 退出（幂等，内核版本不匹配时拒绝打补丁） |
 | `scripts/deploy.ps1` | 同步配置与图标 → 从原始备份重建二进制（先嵌图标、后重品牌）→ 打托盘补丁 → 同步系统目录 DLL → 重新部署 → 重启服务 → 可选刷新 Shell |
 | `scripts/build-payload.ps1` | 组装安装源 `dist\payload\`：程序文件 + 默认配置 + 图标 + Mochi Mono 字体 |
+| `scripts/build-setup.py` | 编译自解压 stub（`shell\src\SetupStub.cs`）并与 payload zip 合并为 `dist\WinkyIME-v<版本>-Setup.exe` |
 | `client/` | 安装引导与设置中心界面（Vue 3 + Vite + TS） |
 | `shell/src/Shell.cs` | WebView2 外壳：无边框窗口、DPI、圆角、窗口控制、UAC 提权与前端桥接 |
 | `shell/src/Host.cs` | 主机服务：安装状态探测、安装/重装/卸载、配置写入与防抖自动部署 |
